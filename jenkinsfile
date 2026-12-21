@@ -1,0 +1,66 @@
+
+pipeline {
+    agent any
+
+    environment {
+        IMAGE_NAME = 'my-devops-website'
+        CONTAINER_NAME = 'my-devops-website-container'
+        CANDIDATE_NAME = 'my-devops-website-test'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                sh 'docker build -t my-devops-website:latest .'
+            }
+        }
+
+        stage('Test New Container') {
+            steps {
+                sh '''
+                    docker rm -f "$CANDIDATE_NAME" 2>/dev/null || true
+
+                    docker run -d \
+                        --name "$CANDIDATE_NAME" \
+                        -p 8081:80 \
+                        "$IMAGE_NAME:latest"
+
+                    sleep 3
+                    curl --fail http://127.0.0.1:8081/
+                '''
+            }
+        }
+
+        stage('Deploy Container') {
+            steps {
+                sh '''
+                    docker rm -f "$CONTAINER_NAME" 2>/dev/null || true
+
+                    docker run -d \
+                        --name "$CONTAINER_NAME" \
+                        --restart unless-stopped \
+                        -p 80:80 \
+                        "$IMAGE_NAME:latest"
+
+                    docker rm -f "$CANDIDATE_NAME"
+                '''
+            }
+        }
+
+        stage('Verify Website') {
+            steps {
+                sh '''
+                    sleep 3
+                    curl --fail http://127.0.0.1/
+                    docker ps
+                '''
+            }
+        }
+    }
+}
