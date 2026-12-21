@@ -1,5 +1,6 @@
 
-function showMessage() {
-    document.getElementById("message").innerText =
-        "Congratulations! Your DevOps website is working!";
+function printResume() {
+    window.print();
 }
+
+console.log("Sravani's resume website loaded successfully!");
