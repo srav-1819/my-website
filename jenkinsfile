@@ -6,9 +6,11 @@ pipeline {
         IMAGE_NAME = 'my-devops-website'
         CONTAINER_NAME = 'my-devops-website-container'
         CANDIDATE_NAME = 'my-devops-website-test'
+        EMAIL = 'sravanijagalinki40@gmail.com'
     }
 
     stages {
+
         stage('Checkout') {
             steps {
                 checkout scm
@@ -17,7 +19,7 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
-                sh 'docker build -t my-devops-website:latest .'
+                sh 'docker build -t ${IMAGE_NAME}:latest .'
             }
         }
 
@@ -61,6 +63,54 @@ pipeline {
                     docker ps
                 '''
             }
+        }
+    }
+
+    post {
+        success {
+            emailext(
+                to: 'sravanijagalinki40@gmail.com',
+                subject: "SUCCESS: ${JOB_NAME} - Build #${BUILD_NUMBER}",
+                body: """
+Hello,
+
+Your Jenkins pipeline completed successfully!
+
+Project: ${JOB_NAME}
+Build Number: ${BUILD_NUMBER}
+Status: SUCCESS
+
+Website deployed successfully.
+
+Build URL: ${BUILD_URL}
+
+Regards,
+Jenkins CI/CD
+"""
+            )
+        }
+
+        failure {
+            emailext(
+                to: 'sravanijagalinki40@gmail.com',
+                subject: "FAILED: ${JOB_NAME} - Build #${BUILD_NUMBER}",
+                body: """
+Hello,
+
+Your Jenkins pipeline failed!
+
+Project: ${JOB_NAME}
+Build Number: ${BUILD_NUMBER}
+Status: FAILURE
+
+Please check the Jenkins Console Output.
+
+Build URL: ${BUILD_URL}
+
+Regards,
+Jenkins CI/CD
+"""
+            )
         }
     }
 }
